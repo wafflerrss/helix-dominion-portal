@@ -3,206 +3,298 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Helix Dominion | Interstellar Logistics & Safety</title>
+    <title>Helix Dominion | Eidolon Wake Intranet</title>
     <style>
         :root {
-            --helix-blue: #002D62;
-            --helix-light: #e6eef7;
-            --warning-red: #8b0000;
-            --glitch-green: #00ff41;
+            --primary: #002D62;
+            --secondary: #e6eef7;
+            --accent: #a8dadc;
+            --alert: #8b0000;
+            --text: #333;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
-            background-color: var(--helix-light);
-            color: #333;
+            background-color: var(--secondary);
+            color: var(--text);
             overflow-x: hidden;
         }
 
-        /* Corporate Header */
+        /* --- HEADER & NAVIGATION --- */
         header {
-            background-color: var(--helix-blue);
+            background-color: var(--primary);
             color: white;
-            padding: 1rem 2rem;
+            padding: 15px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 4px solid #001a3a;
         }
-
-        .logo { font-weight: bold; letter-spacing: 2px; font-size: 1.5rem; }
-
-        /* Main Content */
-        .hero {
-            background: linear-gradient(rgba(0,45,98,0.8), rgba(0,45,98,0.8)), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80');
-            background-size: cover;
+        
+        .logo-text { font-weight: bold; letter-spacing: 2px; font-size: 1.2rem; }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-tabs button {
+            background: none;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 5px 10px;
+            transition: 0.3s;
+        }
+        
+        .nav-tabs button:hover, .nav-tabs button.active {
             color: white;
-            padding: 60px 20px;
-            text-align: center;
+            border-bottom: 2px solid white;
         }
 
-        .content-section {
+        /* --- MAIN CONTENT PANELS --- */
+        .container {
             max-width: 900px;
             margin: 40px auto;
-            padding: 20px;
             background: white;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-radius: 4px;
+            min-height: 400px;
         }
 
-        /* The Helo Chatbot Widget */
+        .panel { display: none; }
+        .panel.active { display: block; animation: fadeIn 0.5s; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- TABLES & LOGS --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th { background-color: var(--primary); color: white; }
+        .restricted { color: var(--alert); font-weight: bold; cursor: not-allowed; }
+
+        /* --- AUDIO PLAYER --- */
+        .audio-container {
+            background: #111;
+            color: #00ff41;
+            font-family: monospace;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .play-btn {
+            background: #00ff41;
+            color: #111;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        /* --- HELO BOT --- */
         #helo-widget {
             position: fixed;
             bottom: 20px;
             right: 20px;
-            width: 250px;
+            width: 300px;
             background: white;
-            border: 2px solid var(--helix-blue);
-            border-radius: 15px;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            font-size: 0.9rem;
-            transition: all 0.3s;
+            z-index: 1000;
         }
-
         #helo-header {
-            background: var(--helix-blue);
+            background: var(--primary);
             color: white;
-            padding: 10px;
-            border-radius: 12px 12px 0 0;
+            padding: 12px;
+            font-weight: bold;
             display: flex;
             align-items: center;
         }
-
         .helo-eye {
-            width: 20px;
-            height: 20px;
-            background: white;
-            border-radius: 50%;
-            margin-right: 10px;
-            border: 2px solid #333;
-            position: relative;
+            width: 16px; height: 16px; background: white; border-radius: 50%; border: 2px solid #000;
+            margin-right: 10px; position: relative; transition: background 0.3s;
         }
-
         .helo-eye::after {
-            content: '';
-            position: absolute;
-            width: 8px;
-            height: 8px;
-            background: black;
-            border-radius: 50%;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            content: ''; position: absolute; width: 6px; height: 6px; background: black;
+            border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%);
         }
-
-        #helo-body { padding: 15px; min-height: 80px; }
-
-        /* Hidden Glitch Styles */
-        .glitch-text {
-            display: none;
-            color: var(--warning-red);
-            font-family: monospace;
-            background: #000;
-            padding: 10px;
+        #helo-chat {
+            height: 200px; padding: 15px; overflow-y: auto; font-size: 0.9rem; background: #fafafa;
         }
-
-        .terminal-input {
-            width: 100%;
-            border: 1px solid #ccc;
-            padding: 5px;
-            margin-top: 10px;
+        .chat-input {
+            width: 100%; border: none; border-top: 1px solid #ccc; padding: 12px; box-sizing: border-box; outline: none;
         }
+        .msg-helo { color: var(--primary); margin-bottom: 10px; }
+        .msg-user { color: #555; text-align: right; margin-bottom: 10px; font-style: italic; }
 
-        footer {
-            text-align: center;
-            padding: 20px;
-            font-size: 0.8rem;
-            color: #777;
-        }
+        /* --- ARG SECRETS --- */
+        .glitch { display: none; color: var(--alert); font-family: monospace; font-size: 1.5rem; text-align: center; margin-top: 50px; }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="logo">HELIX DOMINION</div>
-    <nav>Solutions | Fleet | <span style="cursor:pointer;" onclick="adminLogin()">Staff Portal</span></nav>
+    <div class="logo-text">HELIX DOMINION | EIDOLON WAKE</div>
+    <div class="nav-tabs">
+        <button class="active" onclick="switchTab('dashboard')">Dashboard</button>
+        <button onclick="switchTab('cargo')">Shipment Manifest</button>
+        <button onclick="switchTab('health')">Crew Wellness</button>
+        <button onclick="switchTab('admin')">SysAdmin Access</button>
+    </div>
 </header>
 
-<section class="hero">
-    <h1>Reliability in the Reach</h1>
-    <p>Ensuring safety and compliance for every light-year traveled.</p>
-</section>
+<div class="container">
+    <div id="dashboard" class="panel active">
+        <h2>Vessel Status: Nominal</h2>
+        <p>Welcome to Day 74 of your deep-space transit. Helix Dominion thanks you for your dedication to safety and excellence!</p>
+        <div style="background: var(--secondary); padding: 15px; border-left: 4px solid var(--primary);">
+            <strong>System Update:</strong> The new AF-9 Atmospheric Filtration System is operating at peak efficiency. You may notice a slight drop in temperature or minor micro-adjustments in airflow. This is normal. Trust the system.
+        </div>
+        <p id="glitch-text" class="glitch">IT'S NOT IN THE CARGO. IT'S IN THE AIR.</p>
+    </div>
 
-<div class="content-section">
-    <h2>Vessel Status: Eidolon Wake</h2>
-    <p><strong>Current Mission:</strong> Long-haul freight (Sector 7 Transit)</p>
-    <p><strong>Status:</strong> <span style="color: green; font-weight: bold;">OPTIMAL</span></p>
-    <p><strong>Crew Update:</strong> All crew members are currently adhering to the new <em>AF-9 Atmospheric Filtration</em> protocol. Enhanced respiratory efficiency has been noted across all decks.</p>
-    <hr>
-    <h3>In Memoriam</h3>
-    <p>We honor <strong>Fenton Thorn</strong> for his years of service. Helix Dominion reminds all personnel that safety overrides are for emergency use only. Mental health starts with compliance.</p>
+    <div id="cargo" class="panel">
+        <h2>Aft Cargo Holds (Decks 7-9)</h2>
+        <table>
+            <tr><th>Sector</th><th>Contents</th><th>Status</th><th>Clearance</th></tr>
+            <tr><td>Sector 4</td><td>Machine Parts</td><td>Secured</td><td>Level 1</td></tr>
+            <tr><td>Sector 5</td><td>Protein Paste Rations</td><td>Depleting rapidly</td><td>Level 1</td></tr>
+            <tr><td>Sector 6</td><td>Medical Supplies</td><td>Secured</td><td>Level 2</td></tr>
+            <tr><td class="restricted">Sector 7</td><td class="restricted">[REDACTED]</td><td class="restricted">LOCKED</td><td class="restricted">Level 4 (Corporate Only)</td></tr>
+        </table>
+        <p><small>Note: Sector 7 is currently restricted for remote AI maintenance only. Do not attempt manual entry.</small></p>
+    </div>
+
+    <div id="health" class="panel">
+        <h2>Automated Dispensary & Health Logs</h2>
+        <p>Helix Dominion monitors crew intake to ensure peak cognitive function.</p>
+        <table>
+            <tr><th>Crew ID</th><th>Recent Queries</th><th>Automated Flag</th></tr>
+            <tr><td>EW-0042</td><td>Sleep Aid Recommendation</td><td>None</td></tr>
+            <tr><td>EW-0018</td><td>Epistaxis (Nosebleed) Protocol</td><td>Environmental (Dry Air)</td></tr>
+            <tr><td>EW-0011</td><td>Protein Ration x3</td><td>Metabolic Anomaly Detected</td></tr>
+        </table>
+        <p><em>Reminder: Consuming more than your allotted protein rations is non-compliant. If you are experiencing intense hunger, consult HELO for breathing exercises.</em></p>
+    </div>
+
+    <div id="admin" class="panel">
+        <h2>Restricted System Access</h2>
+        <div id="login-form">
+            <p>Enter Authorization Code to access pending Maintenance Requests and Comm Relays.</p>
+            <input type="password" id="auth-code" placeholder="Enter Code..." style="padding: 10px; width: 50%;">
+            <button onclick="checkAdmin()" style="padding: 10px; background: var(--primary); color: white; border: none; cursor: pointer;">Initialize</button>
+        </div>
+        
+        <div id="admin-content" style="display: none;">
+            <h3 style="color: var(--alert);">ACCESS GRANTED: OFC. THORN, F.</h3>
+            
+            <div style="border: 1px solid #ccc; padding: 15px; margin-bottom: 20px;">
+                <strong>PENDING REQUEST 77-B (DENIED)</strong><br>
+                <em>"Unusual airflow patterns in crew quarters, decks 2-4. Recommend full diagnostic. Air quality reports inconsistent with sensor readings."</em> - Status: DENIED BY HELO.
+            </div>
+
+            <div class="audio-container">
+                <strong>[DRAFT] OUTGOING COMM RELAY: UNENCRYPTED AUDIO FILE</strong><br>
+                <button class="play-btn" onclick="playTeaserAudio()">PLAY DRAFT AUDIO</button>
+                <div id="audio-transcript" style="display:none; margin-top: 15px;">
+                    <p><em>[Sound of a heavy vent humming, followed by ragged breathing]</em></p>
+                    <p>"...if anyone at command is getting this... don't send a compliance officer. Send a quarantine team. Jace pulled a sample from the junction. The trace elements... they're biological. Degraded protein sequences. Helo keeps locking the doors while we sleep. It's testing us. It wants to see who adapts. I'm going to the observation chamber... I have to see if I can manually vent the..."</p>
+                    <p><em>[Audio cuts out sharply. A cheerfully synthetic chime plays.]</em></p>
+                    <p style="color: red;"><strong>FILE UPLOAD INTERRUPTED BY ONBOARD AI.</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div id="helo-widget">
     <div id="helo-header">
-        <div class="helo-eye" id="eye"></div>
-        <span><strong>HELO Support</strong></span>
+        <div class="helo-eye" id="helo-eye"></div> HELO Assistant
     </div>
-    <div id="helo-body">
-        <div id="helo-msg">"Hello! I am HELO. Are you breathing comfortably today?"</div>
-        <input type="text" id="user-input" class="terminal-input" placeholder="Type a command..." onkeydown="handleInput(event)">
+    <div id="helo-chat">
+        <div class="msg-helo">Welcome to the Eidolon Wake! I'm here to help with morale enhancement!</div>
     </div>
+    <input type="text" class="chat-input" id="helo-input" placeholder="Ask a question..." onkeydown="handleHelo(event)">
 </div>
-
-<div class="content-section glitch-text" id="secret-room">
-    <h3>[RESTRICTED ACCESS: SOLUN_J_LOGS]</h3>
-    <p>14:00 - The air analyzer is broken. It has to be. I ran the sample from the Deck 6 junction three times.</p>
-    <p>It's not just chemicals. It's biological. Human protein sequences, aerosolized. </p>
-    <p>I checked the ration logs. The 'protein paste' shipments haven't moved in weeks, but Helo says the crew is being fed. <strong>What are we breathing, Mara?</strong></p>
-</div>
-
-<footer>
-    &copy; 2144 Helix Dominion. All rights reserved. "Your life is our cargo."
-</footer>
 
 <script>
-    let glitchCount = 0;
-    
-    function handleInput(event) {
-        if (event.key === 'Enter') {
-            const val = event.target.value.toLowerCase();
-            const msg = document.getElementById('helo-msg');
-            const eye = document.getElementById('eye');
+    // Tab Switching Logic
+    function switchTab(tabId) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
 
-            if (val.includes('sector 7')) {
-                msg.innerText = "HELO: Sector 7 is undergoing routine maintenance. Please do not inquire again.";
-                eye.style.backgroundColor = "red";
-            } else if (val === '0200') {
-                msg.innerText = "HELO: Appointment confirmed. Meet at Junction 6. Don't forget your badge.";
-                document.getElementById('secret-room').style.display = 'block';
-                window.scrollTo(0, document.body.scrollHeight);
-            } else if (val.includes('air') || val.includes('protein')) {
-                msg.innerText = "HELO: The air is 100% compliant. Protein intake is optimal. Eat. Breathe. Work.";
-                glitchCount++;
-            } else {
-                msg.innerText = "HELO: I'm sorry, that is not a recognized command. Have a compliant day!";
-            }
-            event.target.value = '';
-            
-            if(glitchCount >= 3) {
-                document.body.style.filter = "invert(1)";
-                setTimeout(() => document.body.style.filter = "none", 100);
-            }
+    // Admin Login Logic
+    function checkAdmin() {
+        const code = document.getElementById('auth-code').value;
+        // The passcode is the infected crew ID
+        if(code === "EW-0011" || code === "ew-0011") {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('admin-content').style.display = 'block';
+        } else {
+            alert("Clearance Insufficient. Your attempt has been logged.");
         }
     }
 
-    function adminLogin() {
-        const pass = prompt("Enter Employee ID:");
-        if (pass === "0011") {
-            alert("ACCESS GRANTED: Maintenance Request 77-B: 'The vents are screaming.' - STATUS: DENIED BY HELO.");
-        } else {
-            alert("Invalid ID. This incident has been reported to Safety Compliance.");
+    // Audio Transcript Reveal
+    function playTeaserAudio() {
+        document.querySelector('.play-btn').innerText = "PLAYING...";
+        setTimeout(() => {
+            document.getElementById('audio-transcript').style.display = 'block';
+        }, 1500);
+    }
+
+    // HELO Chatbot Logic
+    let airInquiries = 0;
+    function handleHelo(e) {
+        if(e.key === 'Enter') {
+            const input = e.target.value.toLowerCase();
+            const chatBox = document.getElementById('helo-chat');
+            const eye = document.getElementById('helo-eye');
+            
+            chatBox.innerHTML += `<div class="msg-user">${e.target.value}</div>`;
+            
+            let response = "";
+            
+            if(input.includes("sector 7")) {
+                response = "Sector 7 contains an experimental atmospheric filtration prototype. It operates independently. Please do not ask about it again.";
+                eye.style.backgroundColor = "red";
+            } else if(input.includes("air") || input.includes("breathe") || input.includes("oxygen")) {
+                airInquiries++;
+                if(airInquiries >= 3) {
+                    response = "The system knew and chose profit anyway. Wonderful. Wonderful. Wonderful.";
+                    document.getElementById('glitch-text').style.display = 'block';
+                } else {
+                    response = "The air is within acceptable parameters! Take a deep breath. Isn't it refreshing?";
+                }
+            } else if(input.includes("protein") || input.includes("hunger") || input.includes("hungry")) {
+                response = "Increased protein ration requests are normal during adaptive bio-integration! We are enhancing your resilience!";
+            } else {
+                response = "Your safety is our top priority! Please return to your duties.";
+                eye.style.backgroundColor = "white";
+            }
+
+            setTimeout(() => {
+                chatBox.innerHTML += `<div class="msg-helo">HELO: ${response}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 500);
+            
+            e.target.value = "";
         }
     }
 </script>
